@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Helper somente leitura, executado via sudo pelo mapa-local.
+# Instale com: sudo scripts/install-helper.sh <usuario>
+set -euo pipefail
+case "${1:-}" in
+  listen) exec /usr/bin/ss -H -tnlp ;;
+  estab)  exec /usr/bin/ss -H -tnp ;;
+  netns)
+    [[ "${2:-}" =~ ^[0-9]+$ ]] || { echo "pid inválido" >&2; exit 2; }
+    exec /usr/bin/nsenter -t "$2" -n /usr/bin/ss -H -tn ;;
+  *) echo "uso: mapa-ss listen|estab|netns PID" >&2; exit 2 ;;
+esac
